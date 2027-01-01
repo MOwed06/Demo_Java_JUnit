@@ -87,13 +87,19 @@ _TRIPLE_QUESTION_MARK_
 
 ## Command Line Execution
 
+The application runs in a Docker container. [Docker](https://docs.docker.com/get-started/get-docker/) is required.
+
+Build the image from the project root directory. Repeat this step after any change to the source code.
 ```
-mvn clean package
-java -jar target\LittleBooks-1.0-SNAPSHOT.jar
+docker build -t littlebooks .
+```
+Run the application. Enter message file names at the prompt, or 'Q' to quit.
+```
+docker run -it --rm -v littlebooks-data:/app/data littlebooks
 ```
 Example application run:
 ```
-PS C:\GitHub\Demo_Java_JUnit> java -jar target\LittleBooks-1.0-SNAPSHOT.jar
+PS C:\GitHub\Demo_Java_JUnit> docker run -it --rm -v littlebooks-data:/app/data littlebooks
 
 Enter message data file (or 'Q' to quit): GetUser22.json
 Key: 22, Email: Philip.Grant@demo.com, Admin: false, Active: true, Wallet: $179.34
@@ -123,6 +129,19 @@ Enter message data file (or 'Q' to quit): q
 Execution complete
 
 Application ended
+```
+
+### Data and Logs
+
+- The `littlebooks-data` volume is created from the project's data directory on first run. Added books and accounts are kept in this volume between runs; the local data/BigBooks.db is not changed.
+- Do not mount the local data directory in place of the volume. The database uses SQLite WAL mode, which may be unreliable when shared between Windows and a Linux container.
+- To use new message files or restore the original database, rebuild the image and remove the volume. **This deletes any data added in the container.**
+```
+docker volume rm littlebooks-data
+```
+- Log files are discarded when the container exits. To keep them in the local logs directory (PowerShell):
+```
+docker run -it --rm -v littlebooks-data:/app/data -v "${PWD}/logs:/app/logs" littlebooks
 ```
 
 <br>
