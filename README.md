@@ -87,19 +87,19 @@ _TRIPLE_QUESTION_MARK_
 
 ## Command Line Execution
 
-The application may be executed directly with Java or in a Docker container.
+The application runs in a Docker container. [Docker](https://docs.docker.com/get-started/get-docker/) is required.
 
-### Run with Java
-
-Requires JDK 21 and Maven.
-
+Build the image from the project root directory. Repeat this step after any change to the source code.
 ```
-mvn clean package
-java -jar target\LittleBooks-1.0-SNAPSHOT.jar
+docker build -t littlebooks .
+```
+Run the application. Enter message file names at the prompt, or 'Q' to quit.
+```
+docker run -it --rm -v littlebooks-data:/app/data littlebooks
 ```
 Example application run:
 ```
-PS C:\GitHub\Demo_Java_JUnit> java -jar target\LittleBooks-1.0-SNAPSHOT.jar
+PS C:\GitHub\Demo_Java_JUnit> docker run -it --rm -v littlebooks-data:/app/data littlebooks
 
 Enter message data file (or 'Q' to quit): GetUser22.json
 Key: 22, Email: Philip.Grant@demo.com, Admin: false, Active: true, Wallet: $179.34
@@ -131,41 +131,7 @@ Execution complete
 Application ended
 ```
 
-### Run with Docker
-
-Requires Docker only. Java and Maven are provided by the Docker images.
-
-**1. Install Docker Desktop (Windows, first time only)**
-
-- Install WSL 2 from PowerShell as Administrator, restart the computer, then update WSL.
-```
-wsl --install
-```
-```
-wsl --update
-```
-- Install [Docker Desktop](https://docs.docker.com/desktop/setup/install/windows-install/), selecting the WSL 2 option if prompted.
-- Start Docker Desktop and wait for the engine to run, then verify the installation.
-```
-docker run --rm hello-world
-```
-
-**2. Build the image**
-
-Run from the project root directory. Repeat this step after any change to the source code.
-```
-docker build -t littlebooks .
-```
-
-**3. Run the application**
-
-```
-docker run -it --rm -v littlebooks-data:/app/data littlebooks
-```
-- Enter message file names at the prompt, as in the example above. Select 'Q' to quit.
-- `-it` is required because the application reads input from the console.
-
-**Data and logs**
+### Data and Logs
 
 - The `littlebooks-data` volume is created from the project's data directory on first run. Added books and accounts are kept in this volume between runs; the local data/BigBooks.db is not changed.
 - Do not mount the local data directory in place of the volume. The database uses SQLite WAL mode, which may be unreliable when shared between Windows and a Linux container.
