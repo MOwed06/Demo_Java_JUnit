@@ -1,0 +1,9 @@
+# Only these are needed to build the image
+*
+!pom.xml
+!src
+!data
+
+# SQLite working files belong to the local machine's session
+data/*.db-wal
+data/*.db-shm
